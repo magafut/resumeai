@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>ResumeAI — Land Your Dream Job / Найди работу мечты</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0a0a0f;
+      --surface: #111118;
+      --border: #1e1e2e;
+      --accent: #c8f04a;
+      --accent2: #4af0c8;
+      --text: #e8e8f0;
+      --muted: #6b6b80;
+      --danger: #f04a6b;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 300;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Noise texture overlay */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Glow blobs */
+    .blob {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(120px);
+      opacity: 0.12;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .blob-1 { width: 600px; height: 600px; background: var(--accent); top: -200px; right: -100px; animation: drift 12s ease-in-out infinite alternate; }
+    .blob-2 { width: 400px; height: 400px; background: var(--accent2); bottom: 10%; left: -100px; animation: drift 16s ease-in-out infinite alternate-reverse; }
+
+    @keyframes drift {
+      from { transform: translate(0, 0) scale(1); }
+      to { transform: translate(40px, 30px) scale(1.05); }
+    }
+
+    /* Layout */
+    .container { max-width: 1100px; margin: 0 auto; padding: 0 24px; position: relative; z-index: 1; }
+
+    /* NAV */
+    nav {
+      padding: 24px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: relative;
+      z-index: 10;
+    }
+    .logo {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 1.4rem;
+      letter-spacing: -0.03em;
+    }
+    .logo span { color: var(--accent); }
+    .nav-cta {
+      background: var(--accent);
+      color: #0a0a0f;
+      border: none;
+      padding: 10px 24px;
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 0.85rem;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .nav-cta:hover { background: #d8ff5a; transform: translateY(-1px); }
+
+    /* HERO */
+    .hero {
+      padding: 100px 0 80px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 60px;
+      align-items: center;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(200, 240, 74, 0.08);
+      border: 1px solid rgba(200, 240, 74, 0.2);
+      padding: 6px 14px;
+      font-size: 0.75rem;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 28px;
+    }
+    .hero-badge::before { content: '●'; font-size: 0.5rem; animation: pulse 2s infinite; }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+
+    h1 {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: clamp(2.8rem, 5vw, 4.2rem);
+      line-height: 1.0;
+      letter-spacing: -0.04em;
+      margin-bottom: 24px;
+    }
+    h1 em {
+      font-style: normal;
+      color: var(--accent);
+      position: relative;
+    }
+    h1 em::after {
+      content: '';
+      position: absolute;
+      bottom: 4px;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: var(--accent);
+      opacity: 0.4;
+    }
+
+    .hero-sub {
+      font-size: 1.1rem;
+      line-height: 1.7;
+      color: var(--muted);
+      margin-bottom: 40px;
+      max-width: 420px;
+    }
+
+    .hero-stats {
+      display: flex;
+      gap: 32px;
+    }
+    .stat { }
+    .stat-num {
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 1.8rem;
+      color: var(--accent);
+      line-height: 1;
+    }
+    .stat-label { font-size: 0.8rem; color: var(--muted); margin-top: 4px; }
+
+    /* APP CARD */
+    .app-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 32px;
+      position: relative;
+      overflow: hidden;
+    }
+    .app-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+    }
+
+    .card-title {
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 0.9rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 20px;
+      color: var(--muted);
+    }
+
+    .step-indicator {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 24px;
+    }
+    .step-dot {
+      width: 28px;
+      height: 4px;
+      background: var(--border);
+      transition: background 0.3s;
+    }
+    .step-dot.active { background: var(--accent); }
+
+    /* Form Elements */
+    textarea, input[type="text"], select {
+      width: 100%;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.9rem;
+      padding: 12px 16px;
+      outline: none;
+      transition: border-color 0.2s;
+      resize: vertical;
+    }
+    textarea:focus, input[type="text"]:focus, select:focus {
+      border-color: var(--accent);
+    }
+    textarea::placeholder, input::placeholder { color: var(--muted); }
+
+    label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .form-group { margin-bottom: 16px; }
+
+    .btn-primary {
+      width: 100%;
+      background: var(--accent);
+      color: #0a0a0f;
+      border: none;
+      padding: 16px;
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 0.95rem;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      transition: all 0.2s;
+      position: relative;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+    .btn-primary:hover:not(:disabled) { background: #d8ff5a; transform: translateY(-1px); }
+    .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+    .btn-primary.loading::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+      animation: shimmer 1.5s infinite;
+    }
+    @keyframes shimmer { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
+
+    .price-tag {
+      text-align: center;
+      margin-top: 14px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+    .price-tag strong { color: var(--accent); font-family: 'Syne', sans-serif; }
+
+    /* RESULT */
+    #result-section {
+      display: none;
+      margin-top: 24px;
+    }
+    #result-section.visible { display: block; }
+
+    .result-box {
+      background: rgba(200, 240, 74, 0.04);
+      border: 1px solid rgba(200, 240, 74, 0.15);
+      padding: 24px;
+      max-height: 320px;
+      overflow-y: auto;
+      font-size: 0.88rem;
+      line-height: 1.7;
+      white-space: pre-wrap;
+      color: var(--text);
+    }
+
+    .result-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .btn-secondary {
+      flex: 1;
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 12px;
+      font-family: 'Syne', sans-serif;
+      font-weight: 600;
+      font-size: 0.82rem;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-transform: uppercase;
+    }
+    .btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* HOW IT WORKS */
+    .section { padding: 100px 0; }
+    .section-label {
+      font-size: 0.75rem;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 16px;
+    }
+    h2 {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: clamp(2rem, 3.5vw, 2.8rem);
+      letter-spacing: -0.03em;
+      margin-bottom: 60px;
+    }
+
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2px;
+    }
+    .step-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 36px 28px;
+      position: relative;
+      transition: border-color 0.3s;
+    }
+    .step-card:hover { border-color: var(--accent); }
+    .step-num {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 4rem;
+      color: rgba(200,240,74,0.08);
+      line-height: 1;
+      margin-bottom: 16px;
+      transition: color 0.3s;
+    }
+    .step-card:hover .step-num { color: rgba(200,240,74,0.15); }
+    .step-card h3 {
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 1.1rem;
+      margin-bottom: 10px;
+    }
+    .step-card p { font-size: 0.9rem; color: var(--muted); line-height: 1.6; }
+
+    /* PRICING */
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2px;
+      margin-top: 60px;
+    }
+    .price-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 36px 28px;
+      position: relative;
+    }
+    .price-card.featured {
+      border-color: var(--accent);
+    }
+    .price-card.featured::before {
+      content: 'MOST POPULAR';
+      position: absolute;
+      top: -1px; left: 50%; transform: translateX(-50%);
+      background: var(--accent);
+      color: #0a0a0f;
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 0.65rem;
+      letter-spacing: 0.1em;
+      padding: 4px 12px;
+    }
+    .price-name {
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 0.85rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 16px;
+    }
+    .price-amount {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 3rem;
+      line-height: 1;
+      letter-spacing: -0.04em;
+      margin-bottom: 4px;
+    }
+    .price-period { font-size: 0.82rem; color: var(--muted); margin-bottom: 28px; }
+    .price-features { list-style: none; margin-bottom: 32px; }
+    .price-features li {
+      font-size: 0.88rem;
+      color: var(--muted);
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .price-features li::before { content: '→'; color: var(--accent); font-size: 0.8rem; }
+    .btn-price {
+      width: 100%;
+      padding: 14px;
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 0.85rem;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all 0.2s;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text);
+    }
+    .btn-price:hover { border-color: var(--accent); color: var(--accent); }
+    .price-card.featured .btn-price {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #0a0a0f;
+    }
+    .price-card.featured .btn-price:hover { background: #d8ff5a; }
+
+    /* TESTIMONIALS */
+    .testimonials-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2px;
+      margin-top: 60px;
+    }
+    .testimonial {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 28px;
+    }
+    .quote { font-size: 0.9rem; line-height: 1.7; color: var(--muted); margin-bottom: 20px; font-style: italic; }
+    .author { display: flex; align-items: center; gap: 12px; }
+    .avatar {
+      width: 36px; height: 36px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 0.8rem;
+      color: #0a0a0f;
+    }
+    .author-name { font-family: 'Syne', sans-serif; font-weight: 600; font-size: 0.85rem; }
+    .author-role { font-size: 0.75rem; color: var(--muted); }
+
+    /* FOOTER */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 40px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: var(--muted);
+      font-size: 0.82rem;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Divider */
+    .divider {
+      height: 1px;
+      background: var(--border);
+      margin: 0;
+    }
+
+    /* Error */
+    .error-msg {
+      color: var(--danger);
+      font-size: 0.82rem;
+      margin-top: 8px;
+      display: none;
+    }
+    .error-msg.visible { display: block; }
+
+    /* API Key input */
+    .api-section {
+      background: rgba(255,255,255,0.02);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent2);
+      padding: 16px;
+      margin-bottom: 20px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+    .api-section a { color: var(--accent2); text-decoration: none; }
+
+    .lang-switcher {
+      display: flex;
+      gap: 2px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 3px;
+    }
+    .lang-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 0.75rem;
+      letter-spacing: 0.06em;
+      padding: 6px 14px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .lang-btn.active {
+      background: var(--accent);
+      color: #0a0a0f;
+    }
+
+    @media (max-width: 900px) {
+      .hero { grid-template-columns: 1fr; gap: 40px; }
+      .steps-grid, .pricing-grid, .testimonials-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="blob blob-1"></div>
+<div class="blob blob-2"></div>
+
+<div class="container">
+  <nav>
+    <div class="logo">Resume<span>AI</span></div>
+    <div style="display:flex;align-items:center;gap:16px;">
+      <div class="lang-switcher">
+        <button class="lang-btn active" id="btn-en" onclick="setLang('en')">EN</button>
+        <button class="lang-btn" id="btn-ru" onclick="setLang('ru')">RU</button>
+      </div>
+      <button class="nav-cta" onclick="document.getElementById('app').scrollIntoView({behavior:'smooth'})" id="nav-cta-btn">Try Free →</button>
+    </div>
+  </nav>
+</div>
+
+<div class="container">
+  <section class="hero">
+    <div class="hero-left">
+      <div class="hero-badge" id="hero-badge">AI-Powered Career Tool</div>
+      <h1 id="hero-h1">Your resume,<br><em>rewritten</em><br>to get hired.</h1>
+      <p class="hero-sub" id="hero-sub">Paste your resume + job description. Our AI rewrites it to match exactly what recruiters are looking for — in under 30 seconds.</p>
+      <div class="hero-stats">
+        <div class="stat">
+          <div class="stat-num">3×</div>
+          <div class="stat-label" id="stat1">More callbacks</div>
+        </div>
+        <div class="stat">
+          <div class="stat-num">30s</div>
+          <div class="stat-label" id="stat2">Average time</div>
+        </div>
+        <div class="stat">
+          <div class="stat-num">$9</div>
+          <div class="stat-label" id="stat3">One-time price</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- APP CARD -->
+    <div class="app-card" id="app">
+      <div class="card-title" id="card-title">Rewrite My Resume</div>
+
+      <div class="step-indicator">
+        <div class="step-dot active" id="dot-1"></div>
+        <div class="step-dot" id="dot-2"></div>
+        <div class="step-dot" id="dot-3"></div>
+      </div>
+
+      <div class="api-section" id="api-note">
+        🔑 Enter your <a href="https://console.anthropic.com" target="_blank">Anthropic API key</a> to use this tool.
+      </div>
+
+      <div class="form-group">
+        <label id="label-key">Your API Key</label>
+        <input type="text" id="apiKey" placeholder="sk-ant-..." />
+      </div>
+
+      <div class="form-group">
+        <label id="label-resume">Your Current Resume</label>
+        <textarea id="resumeInput" rows="5" placeholder="Paste your current resume here..."></textarea>
+      </div>
+
+      <div class="form-group">
+        <label id="label-job">Job Description</label>
+        <textarea id="jobInput" rows="4" placeholder="Paste the job description you're applying for..."></textarea>
+      </div>
+
+      <button class="btn-primary" id="rewriteBtn" onclick="rewriteResume()">
+        ✦ Rewrite My Resume
+      </button>
+      <p class="price-tag" id="price-tag">Free to try · <strong>$9</strong> to download full version</p>
+
+      <div class="error-msg" id="errorMsg"></div>
+
+      <div id="result-section">
+        <label id="result-label" style="margin-top:20px; margin-bottom:8px;">✦ Your Optimized Resume</label>
+        <div class="result-box" id="resultBox"></div>
+        <div class="result-actions">
+          <button class="btn-secondary" id="btn-copy" onclick="copyResult()">Copy Text</button>
+          <button class="btn-secondary" id="btn-reset" onclick="resetForm()">Start Over</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="divider"></div>
+
+<!-- HOW IT WORKS -->
+<div class="container">
+  <section class="section">
+    <div class="section-label" id="section-label-1">The Process</div>
+    <h2 id="h2-steps">Three steps to<br>your perfect resume.</h2>
+    <div class="steps-grid">
+      <div class="step-card">
+        <div class="step-num">01</div>
+        <h3 id="step1h">Paste Your Resume</h3>
+        <p id="step1p">Copy-paste your existing resume. Any format works — we handle the rest.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">02</div>
+        <h3 id="step2h">Add the Job Post</h3>
+        <p id="step2p">Paste the job description. Our AI identifies exactly what keywords and skills to highlight.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">03</div>
+        <h3 id="step3h">Get Hired Faster</h3>
+        <p id="step3p">Receive a tailored resume that beats ATS filters and catches recruiter attention.</p>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="divider"></div>
+
+<!-- PRICING -->
+<div class="container">
+  <section class="section">
+    <div class="section-label" id="section-label-2">Pricing</div>
+    <h2 id="h2-price">Simple, honest pricing.</h2>
+    <div class="pricing-grid">
+      <div class="price-card">
+        <div class="price-name">Single</div>
+        <div class="price-amount">$9</div>
+        <div class="price-period">one resume rewrite</div>
+        <ul class="price-features">
+          <li>1 resume optimization</li>
+          <li>ATS keyword matching</li>
+          <li>Instant download</li>
+          <li>Plain text + PDF</li>
+        </ul>
+        <button class="btn-price">Get Started</button>
+      </div>
+      <div class="price-card featured">
+        <div class="price-name">Job Seeker</div>
+        <div class="price-amount">$29</div>
+        <div class="price-period">per month</div>
+        <ul class="price-features">
+          <li>Unlimited rewrites</li>
+          <li>Cover letter generation</li>
+          <li>LinkedIn optimization</li>
+          <li>Priority processing</li>
+        </ul>
+        <button class="btn-price">Get Started</button>
+      </div>
+      <div class="price-card">
+        <div class="price-name">Career Pro</div>
+        <div class="price-amount">$59</div>
+        <div class="price-period">per month</div>
+        <ul class="price-features">
+          <li>Everything in Job Seeker</li>
+          <li>Interview prep questions</li>
+          <li>Salary negotiation tips</li>
+          <li>Career coach chat</li>
+        </ul>
+        <button class="btn-price">Get Started</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="divider"></div>
+
+<!-- TESTIMONIALS -->
+<div class="container">
+  <section class="section">
+    <div class="section-label" id="section-label-3">Social Proof</div>
+    <h2 id="h2-reviews">People getting<br>hired every day.</h2>
+    <div class="testimonials-grid">
+      <div class="testimonial">
+        <p class="quote" id="t1">"Got 4 interview calls in the first week after rewriting my resume. I'd been applying for 3 months with nothing before this."</p>
+        <div class="author">
+          <div class="avatar">AK</div>
+          <div>
+            <div class="author-name" id="t1-name">Alex K.</div>
+            <div class="author-role" id="t1-role">Software Engineer → Google</div>
+          </div>
+        </div>
+      </div>
+      <div class="testimonial">
+        <p class="quote" id="t2">"The ATS optimization alone was worth it. My resume was getting filtered out automatically. Not anymore."</p>
+        <div class="author">
+          <div class="avatar">SR</div>
+          <div>
+            <div class="author-name" id="t2-name">Sarah R.</div>
+            <div class="author-role" id="t2-role">Marketing Manager → Stripe</div>
+          </div>
+        </div>
+      </div>
+      <div class="testimonial">
+        <p class="quote" id="t3">"Best $9 I've ever spent. Landed a job with a $25k salary increase. Do the math — it's a no-brainer."</p>
+        <div class="author">
+          <div class="avatar">MJ</div>
+          <div>
+            <div class="author-name" id="t3-name">Mike J.</div>
+            <div class="author-role" id="t3-role">Product Manager → Meta</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="container">
+  <footer>
+    <div class="logo" style="font-size:1rem;">Resume<span>AI</span></div>
+    <div id="footer-built">© 2025 ResumeAI · Built with Claude API</div>
+    <div>hello@resumeai.io</div>
+  </footer>
+</div>
+
+<script>
+  const i18n = {
+    en: {
+      navCta: 'Try Free →', heroBadge: 'AI-Powered Career Tool',
+      heroH1: 'Your resume,<br><em>rewritten</em><br>to get hired.',
+      heroSub: 'Paste your resume + job description. Our AI rewrites it to match exactly what recruiters are looking for — in under 30 seconds.',
+      stat1: 'More callbacks', stat2: 'Average time', stat3: 'One-time price',
+      cardTitle: 'Rewrite My Resume',
+      apiNote: '🔑 Enter your <a href="https://console.anthropic.com" target="_blank">Anthropic API key</a> to use this tool.',
+      labelKey: 'Your API Key', labelResume: 'Your Current Resume',
+      resumePlaceholder: 'Paste your current resume here...',
+      labelJob: 'Job Description', jobPlaceholder: 'Paste the job description you\'re applying for...',
+      btnRewrite: '✦ Rewrite My Resume', btnLoading: '⟳ Rewriting your resume...',
+      btnDone: '✦ Done! See result below',
+      priceTag: 'Free to try · <strong>$9</strong> to download full version',
+      resultLabel: '✦ Your Optimized Resume', btnCopy: 'Copy Text', btnReset: 'Start Over',
+      sectionLabel1: 'The Process', h2steps: 'Three steps to<br>your perfect resume.',
+      step1h: 'Paste Your Resume', step1p: 'Copy-paste your existing resume. Any format works.',
+      step2h: 'Add the Job Post', step2p: 'Paste the job description. AI identifies keywords to highlight.',
+      step3h: 'Get Hired Faster', step3p: 'Receive a tailored resume that beats ATS filters.',
+      sectionLabel2: 'Pricing', h2price: 'Simple, honest pricing.',
+      sectionLabel3: 'Social Proof', h2reviews: 'People getting<br>hired every day.',
+      t1: '"Got 4 interview calls in the first week after rewriting my resume."',
+      t1name: 'Alex K.', t1role: 'Software Engineer → Google',
+      t2: '"The ATS optimization alone was worth it. Not getting filtered out anymore."',
+      t2name: 'Sarah R.', t2role: 'Marketing Manager → Stripe',
+      t3: '"Best $9 ever spent. Landed a job with $25k salary increase."',
+      t3name: 'Mike J.', t3role: 'Product Manager → Meta',
+      footerBuilt: '© 2025 ResumeAI · Built with Claude API',
+      errNoKey: 'Please enter your Anthropic API key.',
+      errNoResume: 'Please paste your resume.',
+      errNoJob: 'Please paste the job description.',
+      prompt: (r, j) => `You are an expert resume writer. Rewrite the resume to perfectly match the job description. Use keywords naturally, quantify achievements, use strong action verbs, make it ATS-friendly. Output ONLY the rewritten resume.\n\nRESUME:\n${r}\n\nJOB:\n${j}\n\nRewrite now:`
+    },
+    ru: {
+      navCta: 'Попробовать →', heroBadge: 'AI-инструмент для карьеры',
+      heroH1: 'Твоё резюме,<br><em>переписано</em><br>чтобы устроиться.',
+      heroSub: 'Вставь резюме и описание вакансии. ИИ перепишет его под требования работодателя — за 30 секунд.',
+      stat1: 'Больше откликов', stat2: 'Среднее время', stat3: 'Разовая цена',
+      cardTitle: 'Переписать резюме',
+      apiNote: '🔑 Введи <a href="https://console.anthropic.com" target="_blank">API-ключ Anthropic</a> для работы.',
+      labelKey: 'Твой API-ключ', labelResume: 'Текущее резюме',
+      resumePlaceholder: 'Вставь своё резюме сюда...',
+      labelJob: 'Описание вакансии', jobPlaceholder: 'Вставь описание вакансии...',
+      btnRewrite: '✦ Переписать резюме', btnLoading: '⟳ Переписываем...',
+      btnDone: '✦ Готово! Смотри результат ниже',
+      priceTag: 'Бесплатно · <strong>$9</strong> за полную версию',
+      resultLabel: '✦ Оптимизированное резюме', btnCopy: 'Скопировать', btnReset: 'Начать заново',
+      sectionLabel1: 'Как это работает', h2steps: 'Три шага до<br>идеального резюме.',
+      step1h: 'Вставь резюме', step1p: 'Скопируй своё резюме. Любой формат подойдёт.',
+      step2h: 'Добавь вакансию', step2p: 'Вставь описание вакансии. ИИ найдёт ключевые слова.',
+      step3h: 'Получи оффер', step3p: 'Резюме пройдёт ATS-фильтры и привлечёт рекрутера.',
+      sectionLabel2: 'Цены', h2price: 'Честные цены.',
+      sectionLabel3: 'Отзывы', h2reviews: 'Люди находят<br>работу каждый день.',
+      t1: '"После переписки резюме получил 4 приглашения за неделю. До этого — тишина 3 месяца."',
+      t1name: 'Алексей К.', t1role: 'Разработчик → Яндекс',
+      t2: '"Главное — прохождение ATS. Моё резюме отфильтровывалось. Теперь нет."',
+      t2name: 'Саша Р.', t2role: 'Маркетолог → Ozon',
+      t3: '"Лучшие $9. Зарплата выросла на 200 тысяч. Математика простая."',
+      t3name: 'Михаил Д.', t3role: 'Product Manager → VK',
+      footerBuilt: '© 2025 ResumeAI · Создано на Claude API',
+      errNoKey: 'Пожалуйста, введи API-ключ.',
+      errNoResume: 'Вставь своё резюме.',
+      errNoJob: 'Вставь описание вакансии.',
+      prompt: (r, j) => `Ты — опытный карьерный консультант. Перепиши резюме так, чтобы оно идеально соответствовало вакансии. Используй ключевые слова, добавь цифры, используй глаголы действия. Выводи ТОЛЬКО переписанное резюме.\n\nРЕЗЮМЕ:\n${r}\n\nВАКАНСИЯ:\n${j}\n\nПерепиши:`
+    }
+  };
+
+  let currentLang = 'en';
+
+  function setLang(lang) {
+    currentLang = lang;
+    const t = i18n[lang];
+    document.getElementById('btn-en').classList.toggle('active', lang==='en');
+    document.getElementById('btn-ru').classList.toggle('active', lang==='ru');
+    document.getElementById('nav-cta-btn').textContent = t.navCta;
+    document.getElementById('hero-badge').textContent = t.heroBadge;
+    document.getElementById('hero-h1').innerHTML = t.heroH1;
+    document.getElementById('hero-sub').textContent = t.heroSub;
+    document.getElementById('stat1').textContent = t.stat1;
+    document.getElementById('stat2').textContent = t.stat2;
+    document.getElementById('stat3').textContent = t.stat3;
+    document.getElementById('card-title').textContent = t.cardTitle;
+    document.getElementById('api-note').innerHTML = t.apiNote;
+    document.getElementById('label-key').textContent = t.labelKey;
+    document.getElementById('label-resume').textContent = t.labelResume;
+    document.getElementById('resumeInput').placeholder = t.resumePlaceholder;
+    document.getElementById('label-job').textContent = t.labelJob;
+    document.getElementById('jobInput').placeholder = t.jobPlaceholder;
+    const btn = document.getElementById('rewriteBtn');
+    if (!btn.disabled) btn.textContent = t.btnRewrite;
+    document.getElementById('price-tag').innerHTML = t.priceTag;
+    document.getElementById('result-label').textContent = t.resultLabel;
+    document.getElementById('btn-copy').textContent = t.btnCopy;
+    document.getElementById('btn-reset').textContent = t.btnReset;
+    document.getElementById('section-label-1').textContent = t.sectionLabel1;
+    document.getElementById('h2-steps').innerHTML = t.h2steps;
+    document.getElementById('step1h').textContent = t.step1h; document.getElementById('step1p').textContent = t.step1p;
+    document.getElementById('step2h').textContent = t.step2h; document.getElementById('step2p').textContent = t.step2p;
+    document.getElementById('step3h').textContent = t.step3h; document.getElementById('step3p').textContent = t.step3p;
+    document.getElementById('section-label-2').textContent = t.sectionLabel2;
+    document.getElementById('h2-price').innerHTML = t.h2price;
+    document.getElementById('section-label-3').textContent = t.sectionLabel3;
+    document.getElementById('h2-reviews').innerHTML = t.h2reviews;
+    document.getElementById('t1').textContent = t.t1; document.getElementById('t1-name').textContent = t.t1name; document.getElementById('t1-role').textContent = t.t1role;
+    document.getElementById('t2').textContent = t.t2; document.getElementById('t2-name').textContent = t.t2name; document.getElementById('t2-role').textContent = t.t2role;
+    document.getElementById('t3').textContent = t.t3; document.getElementById('t3-name').textContent = t.t3name; document.getElementById('t3-role').textContent = t.t3role;
+    document.getElementById('footer-built').textContent = t.footerBuilt;
+  }
+
+  async function rewriteResume() {
+    const t = i18n[currentLang];
+    const apiKey = document.getElementById('apiKey').value.trim();
+    const resume = document.getElementById('resumeInput').value.trim();
+    const job = document.getElementById('jobInput').value.trim();
+    const btn = document.getElementById('rewriteBtn');
+    const errorMsg = document.getElementById('errorMsg');
+    const resultSection = document.getElementById('result-section');
+
+    errorMsg.classList.remove('visible');
+
+    if (!apiKey) { showError(t.errNoKey); return; }
+    if (!resume) { showError(t.errNoResume); return; }
+    if (!job) { showError(t.errNoJob); return; }
+
+    btn.disabled = true;
+    btn.classList.add('loading');
+    btn.textContent = t.btnLoading;
+
+    document.getElementById('dot-2').classList.add('active');
+
+    try {
+      const response = await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-api-key': apiKey,
+          'anthropic-version': '2023-06-01',
+          'anthropic-dangerous-direct-browser-access': 'true'
+        },
+        body: JSON.stringify({
+          model: 'claude-sonnet-4-20250514',
+          max_tokens: 2000,
+          messages: [{ role: 'user', content: t.prompt(resume, job) }]
+        })
+      });
+
+      if (!response.ok) {
+        const err = await response.json();
+        throw new Error(err.error?.message || 'API error');
+      }
+
+      const data = await response.json();
+      document.getElementById('resultBox').textContent = data.content[0].text;
+      resultSection.classList.add('visible');
+      document.getElementById('dot-3').classList.add('active');
+      btn.textContent = t.btnDone;
+
+    } catch (err) {
+      showError('Error: ' + err.message);
+      btn.textContent = t.btnRewrite;
+    } finally {
+      btn.disabled = false;
+      btn.classList.remove('loading');
+    }
+  }
+
+  function showError(msg) {
+    const el = document.getElementById('errorMsg');
+    el.textContent = msg;
+    el.classList.add('visible');
+  }
+
+  function copyResult() {
+    const text = document.getElementById('resultBox').textContent;
+    navigator.clipboard.writeText(text).then(() => {
+      const btn = document.getElementById('btn-copy');
+      const orig = btn.textContent;
+      btn.textContent = currentLang === 'ru' ? 'Скопировано!' : 'Copied!';
+      setTimeout(() => btn.textContent = orig, 2000);
+    });
+  }
+
+  function resetForm() {
+    document.getElementById('resumeInput').value = '';
+    document.getElementById('jobInput').value = '';
+    document.getElementById('resultBox').textContent = '';
+    document.getElementById('result-section').classList.remove('visible');
+    document.getElementById('errorMsg').classList.remove('visible');
+    document.getElementById('rewriteBtn').textContent = i18n[currentLang].btnRewrite;
+    document.querySelectorAll('.step-dot').forEach((d, i) => d.classList.toggle('active', i === 0));
+  }
+</script>
+
+</body>
+</html>
